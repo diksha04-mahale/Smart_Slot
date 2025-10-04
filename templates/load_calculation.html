@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2>Load Calculation</h2>
+    </div>
+</div>
+<div class="row">
+    <div class="col-12">
+        <ul class="nav nav-tabs mb-3" id="loadTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="addload-tab" data-bs-toggle="tab" data-bs-target="#addload" type="button" role="tab" aria-controls="addload" aria-selected="true" style="background-color: #a10000; color: #fff;">
+                    Add Load
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="viewload-tab" data-bs-toggle="tab" data-bs-target="#viewload" type="button" role="tab" aria-controls="viewload" aria-selected="false" style="background-color: #a10000; color: #fff;">
+                    View Load
+                </button>
+            </li>
+        </ul>
+        <div class="tab-content" id="loadTabsContent">
+            <div class="tab-pane fade show active" id="addload" role="tabpanel" aria-labelledby="addload-tab">
+                <div class="card card-body">
+                    <h3 class="text-center mb-4">Add Load</h3>
+                    <form method="post" action="{{ url_for('load_calculation') }}">
+                        <div class="mb-3">
+                            <label for="year" class="form-label">Select Year:</label>
+                            <select class="form-select" id="year" name="year" required>
+                                <option value="">Select Year</option>
+                                <option value="First Year">First Year</option>
+                                <option value="Second Year">Second Year</option>
+                                <option value="Third Year">Third Year</option>
+                                <option value="Final Year">Final Year</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="subject_code" class="form-label">Subject Code:</label>
+                            <input type="text" class="form-control" id="subject_code" name="subject_code" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="subject_name" class="form-label">Subject Name:</label>
+                            <input type="text" class="form-control" id="subject_name" name="subject_name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="theory_hours" class="form-label">Theory Hours (TH):</label>
+                            <input type="number" class="form-control" id="theory_hours" name="theory_hours" min="0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="practical_hours" class="form-label">Practical Hours (PR):</label>
+                            <input type="number" class="form-control" id="practical_hours" name="practical_hours" min="0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="num_batches" class="form-label">Number of Batches:</label>
+                            <input type="number" class="form-control" id="num_batches" name="num_batches" min="0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="num_divisions" class="form-label">Number of Divisions:</label>
+                            <input type="number" class="form-control" id="num_divisions" name="num_divisions" min="0" required>
+                        </div>
+                        <button type="submit" class="btn w-100" style="background-color: #a10000; color: #fff;">Add Syllabus</button>
+                    </form>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="viewload" role="tabpanel" aria-labelledby="viewload-tab">
+                <div class="card card-body">
+                    <h3 class="text-center mb-4">View Load</h3>
+                    <form method="get" action="{{ url_for('load_calculation') }}" class="mb-3">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-auto">
+                                <label for="yearSelect" class="form-label">Select Year:</label>
+                            </div>
+                            <div class="col-auto">
+                                <select id="yearSelect" name="year" class="form-select" onchange="this.form.submit()">
+                                    <option value="First Year" {% if selected_year == 'First Year' %}selected{% endif %}>First Year</option>
+                                    <option value="Second Year" {% if selected_year == 'Second Year' %}selected{% endif %}>Second Year</option>
+                                    <option value="Third Year" {% if selected_year == 'Third Year' %}selected{% endif %}>Third Year</option>
+                                    <option value="Final Year" {% if selected_year == 'Final Year' %}selected{% endif %}>Final Year</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                    <table class="table table-bordered table-striped align-middle w-100">
+                        <thead style="background-color: var(--primary-color); color: #fff;">
+                            <tr>
+                                <th>Serial No.</th>
+                                <th>Year</th>
+                                <th>Subject Code</th>
+                                <th>Subject Name</th>
+                                <th>Theory Hours (TH)</th>
+                                <th>Practical Hours (PR)</th>
+                                <th>No. of Batches</th>
+                                <th>No. of Divisions</th>
+                                <th>Total Theory</th>
+                                <th>Total Practical</th>
+                                <th>Total Load</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for load in loads %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ load.year }}</td>
+                                <td>{{ load.subject_code }}</td>
+                                <td>{{ load.subject_name }}</td>
+                                <td>{{ load.theory_hours }}</td>
+                                <td>{{ load.practical_hours }}</td>
+                                <td>{{ load.num_batches }}</td>
+                                <td>{{ load.num_divisions }}</td>
+                                <td>{{ load.num_divisions * load.theory_hours }}</td>
+                                <td>{{ load.num_batches * load.practical_hours }}</td>
+                                <td>{{ (load.num_divisions * load.theory_hours) + (load.num_batches * load.practical_hours) }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="11" class="text-center">No load records found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

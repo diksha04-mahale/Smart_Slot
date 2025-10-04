@@ -1,0 +1,8 @@
+/* Thick borders for timetable tables */
+.table-bordered {
+    border-width: 3px !important;
+}
+.table-bordered th,
+.table-bordered td {
+    border-width: 3px !important;
+}

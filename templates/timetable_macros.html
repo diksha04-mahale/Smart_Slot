@@ -1,0 +1,217 @@
+{% macro student_table(title, table_data, days, time_slots, subjects=None, faculties=None, semester=None, year=None) %}
+<div class="card shadow mb-4">
+  <div class="card-body p-4">
+    <!-- Header Section -->
+    <div class="row align-items-center mb-2">
+      <div class="col-auto">
+        <img src="{{ url_for('static', filename='images/raitlogo.jpeg') }}" alt="RAIT Logo" style="height:120px;width:auto;max-width:180px;">
+      </div>
+      <div class="col text-center">
+        <div style="font-size:1.2rem;font-weight:bold;color:#b30000;">RAMRAO ADIK INSTITUTE OF TECHNOLOGY</div>
+        <div style="font-size:0.95rem;">D. Y. PATIL VIDYANAGAR, SECTOR - 7, NERUL, NAVI MUMBAI - 400 706<br>
+        WEBSITE: <span style="color:#004080">http://www.dypatil.edu/mumbai/rait/</span></div>
+        <div style="font-size:1.05rem;font-weight:500;margin-top:0.5rem;">Department of Computer Engineering</div>
+        <div style="font-size:1.05rem;font-weight:500;">semester={{ semester }} year={{ year }}</div>
+      </div>
+      <div class="col-auto text-end">
+        <span style="font-size:1.2rem;font-weight:bold;color:#b30000;">{{ title }}</span>
+      </div>
+    </div>
+    <hr class="my-2">
+    <!-- Timetable Table -->
+    <div class="table-responsive mb-4">
+      <table class="table table-bordered text-center align-middle" style="min-width:900px;">
+        <thead style="background-color: #f3f3f3; color: #000;">
+          <tr>
+            <th>Day/Time</th>
+            {% for slot in time_slots %}
+            <th>{{ slot }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for d_idx in range(days|length) %}
+          <tr>
+            <td><strong>{{ days[d_idx] }}</strong></td>
+            {% for t_idx in range(time_slots|length) %}
+            {% set cell = table_data[t_idx][d_idx] %}
+            <td {% if cell.subject == 'BR' %}style="background: #fff89a; font-weight:bold;"{% endif %}>
+              {% if cell.subject == 'BR' %}
+                BR
+              {% elif cell.subject %}
+                <div><strong>{{ cell.subject }}</strong></div>
+                <div style="font-size:0.95em">{{ cell.faculty }}</div>
+                <div style="font-size:0.9em">{{ cell.room }}</div>
+                <div style="font-size:0.8em">{{ cell.type }}</div>
+              {% endif %}
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <!-- Footer Section -->
+    <div class="row mt-3">
+      <div class="col-12">
+        <table class="table table-bordered table-sm mb-0" style="font-size:0.95rem;max-width:420px;margin:auto;line-height:1.1;">
+          <thead style="background:#a10000;color:#fff;">
+            <tr>
+              <th style="width:45%;">Subject</th>
+              <th style="width:55%;">Faculty</th>
+            </tr>
+          </thead>
+          <tbody>
+            {# To enable thick timetable borders, add this line to your <head> in base.html or view_timetable.html:
+<link rel="stylesheet" href="{{ url_for('static', filename='css/timetable-thick-borders.css') }}">
+#}
+            {% if subjects %}
+              {% for sub in subjects %}
+                <tr style="height:26px;"><td>{{ sub.short }}</td><td>{{ sub.name }}</td></tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="2">Subject and Faculty legend here</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div style="margin-top:2.5rem;"></div>
+    <div class="row">
+      <div class="col text-center">
+        <div class="d-flex justify-content-between">
+          <span style="font-weight:bold;">Head of Department</span>
+          <span style="font-weight:bold;">Principal</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro faculty_table(faculty, slots) %}
+<div class="card shadow mb-4">
+  <div class="card-body p-4">
+    <!-- Header Section -->
+    <div class="row align-items-center mb-2">
+      <div class="col-auto">
+        <img src="{{ url_for('static', filename='images/raitlogo.jpeg') }}" alt="RAIT Logo" style="height:120px;width:auto;max-width:180px;">
+      </div>
+      <div class="col text-center">
+        <div style="font-size:1.2rem;font-weight:bold;color:#b30000;">RAMRAO ADIK INSTITUTE OF TECHNOLOGY</div>
+        <div style="font-size:0.95rem;">D. Y. PATIL VIDYANAGAR, SECTOR - 7, NERUL, NAVI MUMBAI - 400 706<br>
+        WEBSITE: <span style="color:#004080">http://www.dypatil.edu/mumbai/rait/</span></div>
+        <div style="font-size:1.05rem;font-weight:500;margin-top:0.5rem;">Department of Computer Engineering</div>
+        <div style="font-size:1.05rem;font-weight:500;">Faculty: {{ faculty }}</div>
+      </div>
+      <div class="col-auto text-end">
+        <span style="font-size:1.2rem;font-weight:bold;color:#b30000;">Faculty {{ faculty }}</span>
+      </div>
+    </div>
+    <hr class="my-2">
+    <!-- Timetable Table -->
+    <div class="table-responsive mb-4">
+      <table class="table table-bordered text-center align-middle" style="min-width:900px;">
+        <thead style="background-color: #f3f3f3; color: #000;">
+          <tr>
+            <th>Division</th>
+            <th>Day</th>
+            <th>Slot</th>
+            <th>Subject</th>
+            <th>Room</th>
+            <th>Type</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for slot in slots %}
+          <tr>
+            <td>{{ slot.division }}</td>
+            <td>{{ slot.day }}</td>
+            <td>{{ slot.slot }}</td>
+            <td>{{ slot.subject }}</td>
+            <td>{{ slot.room }}</td>
+            <td>{{ slot.type }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <!-- Footer Section -->
+    <div style="margin-top:2.5rem;"></div>
+    <div class="row">
+      <div class="col text-center">
+        <div class="d-flex justify-content-between">
+          <span style="font-weight:bold;">Head of Department</span>
+          <span style="font-weight:bold;">Principal</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro room_table(room, schedule, days, time_slots) %}
+<div class="card shadow mb-4">
+  <div class="card-body p-4">
+    <!-- Header Section -->
+    <div class="row align-items-center mb-2">
+      <div class="col-auto">
+        <img src="{{ url_for('static', filename='images/raitlogo.jpeg') }}" alt="RAIT Logo" style="height:120px;width:auto;max-width:180px;">
+      </div>
+      <div class="col text-center">
+        <div style="font-size:1.2rem;font-weight:bold;color:#b30000;">RAMRAO ADIK INSTITUTE OF TECHNOLOGY</div>
+        <div style="font-size:0.95rem;">D. Y. PATIL VIDYANAGAR, SECTOR - 7, NERUL, NAVI MUMBAI - 400 706<br>
+        WEBSITE: <span style="color:#004080">http://www.dypatil.edu/mumbai/rait/</span></div>
+        <div style="font-size:1.05rem;font-weight:500;margin-top:0.5rem;">Department of Computer Engineering</div>
+        <div style="font-size:1.05rem;font-weight:500;">Room: {{ room }}</div>
+      </div>
+      <div class="col-auto text-end">
+        <span style="font-size:1.2rem;font-weight:bold;color:#b30000;">Room {{ room }}</span>
+      </div>
+    </div>
+    <hr class="my-2">
+    <!-- Timetable Table -->
+    <div class="table-responsive mb-4">
+      <table class="table table-bordered text-center align-middle" style="min-width:900px;">
+        <thead style="background-color: #f3f3f3; color: #000;">
+          <tr>
+            <th>Day / Time Slot</th>
+            {% for slot in time_slots %}
+            <th>{{ slot }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for d_idx in range(days|length) %}
+          <tr>
+            <td><strong>{{ days[d_idx] }}</strong></td>
+            {% for t_idx in range(time_slots|length) %}
+              {% set cell = schedule[t_idx][d_idx] %}
+              <td {% if cell.subject == 'BR' %}style="background: #fff89a; font-weight:bold;"{% endif %}>
+                {% if cell.subject == 'BR' %}
+                  BR
+                {% elif cell.subject %}
+                  <div><strong>{{ cell.subject }}</strong></div>
+                  <div style="font-size:0.95em">{{ cell.faculty }}</div>
+                  <div style="font-size:0.9em">Div: {{ cell.division }}</div>
+                {% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <!-- Footer Section -->
+    <div style="margin-top:2.5rem;"></div>
+    <div class="row">
+      <div class="col text-center">
+        <div class="d-flex justify-content-between">
+          <span style="font-weight:bold;">Head of Department</span>
+          <span style="font-weight:bold;">Principal</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endmacro %}

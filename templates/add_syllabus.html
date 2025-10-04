@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2>Add Syllabus</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('syllabus') }}">Syllabus Management</a></li>
+                <li class="breadcrumb-item active">Add Syllabus</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <!-- Step 1: Select Semester Type -->
+                <div id="step1" class="step-content">
+                    <h4 class="mb-4">Select Semester Type</h4>
+                    <div class="d-grid gap-3">
+                        <button class="btn btn-lg btn-outline-primary" onclick="selectSemester('Odd')">
+                            <i class="fas fa-calendar-alt me-2"></i>Odd Semester
+                        </button>
+                        <button class="btn btn-lg btn-outline-primary" onclick="selectSemester('Even')">
+                            <i class="fas fa-calendar-alt me-2"></i>Even Semester
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Select Year -->
+                <div id="step2" class="step-content d-none">
+                    <h4 class="mb-4">Select Year</h4>
+                    <div class="d-grid gap-3">
+                        <button class="btn btn-lg btn-outline-primary" onclick="selectYear('FY')">
+                            <i class="fas fa-graduation-cap me-2"></i>First Year
+                        </button>
+                        <button class="btn btn-lg btn-outline-primary" onclick="selectYear('SY')">
+                            <i class="fas fa-graduation-cap me-2"></i>Second Year
+                        </button>
+                        <button class="btn btn-lg btn-outline-primary" onclick="selectYear('TY')">
+                            <i class="fas fa-graduation-cap me-2"></i>Third Year
+                        </button>
+                        <button class="btn btn-lg btn-outline-primary" onclick="selectYear('BE')">
+                            <i class="fas fa-graduation-cap me-2"></i>Fourth Year
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Add Course Form -->
+                <div id="step3" class="step-content d-none">
+                    <h4 class="mb-4">Add Course Details</h4>
+                    <form id="addCourseForm" action="{{ url_for('add_course') }}" method="POST" enctype="multipart/form-data">
+                        <input type="hidden" id="year" name="year">
+                        <input type="hidden" id="semester_type" name="semester_type">
+                        
+                        <div class="mb-3">
+                            <label for="code" class="form-label">Course Code</label>
+                            <input type="text" class="form-control" id="code" name="code" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="name" class="form-label">Course Name</label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="course_type" class="form-label">Course Type</label>
+                            <select class="form-select" id="course_type" name="course_type" required>
+                                <option value="">Select Course Type</option>
+                                <option value="Theory">Theory</option>
+                                <option value="Lab">Lab</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="syllabus_file" class="form-label">Upload Syllabus (PDF)</label>
+                            <input type="file" class="form-control" id="syllabus_file" name="syllabus_file" accept=".pdf" required>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-secondary" onclick="goBack()">Back</button>
+                            <button type="submit" class="btn btn-primary">Add Course</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    var currentStep = 1;
+    var selectedYear = '';
+
+    function showStep(step) {
+        var steps = document.querySelectorAll('.step-content');
+        for (var i = 0; i < steps.length; i++) {
+            steps[i].classList.add('d-none');
+        }
+        document.getElementById('step' + step).classList.remove('d-none');
+        currentStep = step;
+    }
+
+    function selectSemester(semester) {
+        document.getElementById('semester_type').value = semester;
+        showStep(2);
+    }
+
+    function selectYear(year) {
+        selectedYear = year;
+        document.getElementById('year').value = year;
+        showStep(3);
+    }
+
+    function goBack() {
+        if (currentStep > 1) {
+            showStep(currentStep - 1);
+        }
+    }
+
+    // Form submission
+    document.getElementById('addCourseForm').onsubmit = function() {
+        if (!selectedYear) {
+            alert('Please select a year first');
+            return false;
+        }
+        return true;
+    };
+
+    // Initialize on page load
+    window.onload = function() {
+        showStep(1);
+    };
+</script>
+{% endblock %}

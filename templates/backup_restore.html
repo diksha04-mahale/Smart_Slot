@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+    <h2>Database Backup & Restore</h2>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card card-body">
+                <h5>Backup</h5>
+                <form method="get" action="{{ url_for('download_backup') }}">
+                    <button type="submit" class="btn btn-success">Download Backup</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card card-body">
+                <h5>Restore</h5>
+                <form method="post" action="{{ url_for('restore_backup') }}" enctype="multipart/form-data" onsubmit="return confirm('Restoring a backup will overwrite all current data. Continue?');">
+                    <input type="file" name="backup_file" accept=".db" class="form-control mb-2" required>
+                    <button type="submit" class="btn btn-danger">Restore Backup</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% if message %}
+    <div class="alert alert-info mt-4">{{ message }}</div>
+    {% endif %}
+</div>
+{% endblock %}

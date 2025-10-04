@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <ul class="nav nav-tabs mb-3" id="facultyLoadTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="addfacultyload-tab" data-bs-toggle="tab" data-bs-target="#addfacultyload" type="button" role="tab" aria-controls="addfacultyload" aria-selected="true" style="background-color: #a10000; color: #fff;">
+                    Add Faculty Load
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="viewfacultyload-tab" data-bs-toggle="tab" data-bs-target="#viewfacultyload" type="button" role="tab" aria-controls="viewfacultyload" aria-selected="false" style="background-color: #a10000; color: #fff;">
+                    View Faculty Load
+                </button>
+            </li>
+        </ul>
+        <div class="tab-content" id="facultyLoadTabsContent">
+            <div class="tab-pane fade show active" id="addfacultyload" role="tabpanel" aria-labelledby="addfacultyload-tab">
+                <div class="card card-body">
+                    <h3 class="text-center mb-4">Add Faculty Load Details</h3>
+                    <form method="POST" action="{{ url_for('faculty_load') }}">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="name" class="form-label">Faculty Name</label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="year" class="form-label">Year</label>
+                                <select class="form-select" id="year" name="year" required>
+                                    <option value="First Year">First Year</option>
+                                    <option value="Second Year">Second Year</option>
+                                    <option value="Third Year">Third Year</option>
+                                    <option value="Final Year">Final Year</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="subjects-container">
+                            <div class="row g-3 subject-row">
+                                <div class="col-md-4">
+                                    <label class="form-label">Subject</label>
+                                    <input type="text" class="form-control" name="subject[]" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Theory Hours (TH)</label>
+                                    <input type="number" class="form-control" name="th[]" min="0" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">No. of Batches</label>
+                                    <input type="number" class="form-control" name="batches[]" min="0" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Practical Hours (PR)</label>
+                                    <input type="number" class="form-control" name="pr[]" min="0" required>
+                                </div>
+                                <div class="col-md-2 d-flex align-items-end">
+                                    <!-- Remove button will be inserted here for additional rows -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3 mt-2">
+                            <button type="button" class="btn btn-secondary" id="add-subject-btn">Add Another Subject</button>
+                        </div>
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary">Add Faculty Load</button>
+                        </div>
+                    </form>
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            const subjectsContainer = document.getElementById('subjects-container');
+                            const addBtn = document.getElementById('add-subject-btn');
+                            addBtn.addEventListener('click', function() {
+                                const rows = subjectsContainer.querySelectorAll('.subject-row');
+                                const newRow = rows[0].cloneNode(true);
+                                // Clear input values
+                                newRow.querySelectorAll('input').forEach(input => input.value = '');
+                                // Add remove button if not present
+                                let removeCol = newRow.querySelector('.col-md-2.d-flex');
+                                removeCol.innerHTML = '<button type="button" class="btn btn-danger remove-subject-btn">Remove</button>';
+                                subjectsContainer.appendChild(newRow);
+                            });
+                            subjectsContainer.addEventListener('click', function(e) {
+                                if (e.target.classList.contains('remove-subject-btn')) {
+                                    const rows = subjectsContainer.querySelectorAll('.subject-row');
+                                    if (rows.length > 1) {
+                                        e.target.closest('.subject-row').remove();
+                                    }
+                                }
+                            });
+                        });
+                    </script>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="viewfacultyload" role="tabpanel" aria-labelledby="viewfacultyload-tab">
+                <div class="card card-body">
+                    <h3 class="text-center mb-4">Faculty Load Distribution</h3>
+                    <form method="get" action="{{ url_for('faculty_load') }}" class="mb-3">
+                        <div class="row g-2 align-items-center">
+                            <div class="col-auto">
+                                <label for="yearSelect" class="form-label">Select Faculty Year:</label>
+                            </div>
+                            <div class="col-auto">
+                                <select id="yearSelect" name="year" class="form-select" onchange="this.form.submit()">
+                                    <option value="First Year" {% if selected_year == 'First Year' %}selected{% endif %}>First Year</option>
+                                    <option value="Second Year" {% if selected_year == 'Second Year' %}selected{% endif %}>Second Year</option>
+                                    <option value="Third Year" {% if selected_year == 'Third Year' %}selected{% endif %}>Third Year</option>
+                                    <option value="Final Year" {% if selected_year == 'Final Year' %}selected{% endif %}>Final Year</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                    <div class="mb-3">
+                        <input type="text" id="search-input-faculty" class="form-control" placeholder="Search faculty or subject...">
+                    </div>
+                    <table class="table table-bordered table-striped align-middle w-100">
+                        <thead style="background-color: var(--primary-color); color: #fff;">
+                            <tr>
+                                <th>Serial No.</th>
+                                <th>Faculty Name</th>
+                                <th>Faculty Year</th>
+                                <th>Subject</th>
+                                <th>Theory Hours (TH)</th>
+                                <th>No. of Batches</th>
+                                <th>Practical Hours (PR) Per Subject</th>
+                                <th>Total Practical Hours for Faculty</th>
+                                <th>Total Theory Hours</th>
+                                <th>Total Load (Theory + Practical)</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for group in grouped_faculties %}
+                                {% for subj in group.subjects %}
+                                <tr>
+                                    {% if loop.first %}
+                                        <td rowspan="{{ group.subjects|length }}">{{ group.serial }}</td>
+                                        <td rowspan="{{ group.subjects|length }}">{{ group.name }}</td>
+                                        <td rowspan="{{ group.subjects|length }}">{{ group.year }}</td>
+                                    {% endif %}
+                                    <td>{{ subj.subject }}</td>
+                                    <td>{{ subj.th }}</td>
+                                    <td>{{ subj.batches }}</td>
+                                    <td>{{ subj.pr }}</td>
+                                    {% if loop.first %}
+                                        <td rowspan="{{ group.subjects|length }}">{{ group.total_practical }}</td>
+                                        <td rowspan="{{ group.subjects|length }}">{{ group.total_theory }}</td>
+                                        <td rowspan="{{ group.subjects|length }}">{{ group.total_load }}</td>
+                                    {% endif %}
+                                    <td>
+                                        <form method="post" action="{{ url_for('delete_faculty_load') }}" style="display:inline;">
+                                            <input type="hidden" name="faculty_id" value="{{ subj.id }}">
+                                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="11" class="text-center">No faculty load records found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <script>
+                        document.getElementById('search-input-faculty').addEventListener('input', function() {
+                            const filter = this.value.toLowerCase();
+                            document.querySelectorAll('#viewfacultyload table tbody tr').forEach(row => {
+                                row.style.display = row.textContent.toLowerCase().includes(filter) ? '' : 'none';
+                            });
+                        });
+                    </script>
+                </div>
+            </div>
+
+        </table>
+    </div>
+</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

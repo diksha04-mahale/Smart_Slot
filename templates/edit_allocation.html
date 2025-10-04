@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card card-body">
+            <h3 class="text-center mb-4">Edit Allocation</h3>
+            <form method="post" action="{{ url_for('edit_allocation', allocation_id=allocation.id) }}">
+                <div class="mb-3">
+                    <label for="year" class="form-label">Select Year:</label>
+                    <select id="year" name="year" class="form-select" required>
+                        <option value="FY" {% if allocation.year == 'FY' %}selected{% endif %}>FY</option>
+                        <option value="SY" {% if allocation.year == 'SY' %}selected{% endif %}>SY</option>
+                        <option value="TY" {% if allocation.year == 'TY' %}selected{% endif %}>TY</option>
+                        <option value="BE" {% if allocation.year == 'BE' %}selected{% endif %}>BE</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="semester" class="form-label">Select Semester:</label>
+                    <select id="semester" name="semester" class="form-select" required>
+                        {% for sem in range(1,9) %}
+                        <option value="{{ sem }}" {% if allocation.semester == sem %}selected{% endif %}>{{ sem }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="course_category" class="form-label">Course Category:</label>
+                    <input type="text" id="course_category" name="course_category" class="form-control" value="{{ allocation.course_category }}" required>
+                </div>
+                <div class="mb-3">
+                    <label for="course_code" class="form-label">Course Code:</label>
+                    <input type="text" id="course_code" name="course_code" class="form-control" value="{{ allocation.course_code }}" required>
+                </div>
+                <div class="mb-3">
+                    <label for="subject" class="form-label">Subject:</label>
+                    <input type="text" id="subject" name="subject" class="form-control" value="{{ allocation.subject }}" required>
+                </div>
+                <div class="mb-3">
+                    <label for="category" class="form-label">Category:</label>
+                    <select id="category" name="category" class="form-select" required>
+                        <option value="Theory" {% if allocation.category == 'Theory' %}selected{% endif %}>Theory</option>
+                        <option value="Lab" {% if allocation.category == 'Lab' %}selected{% endif %}>Lab</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="weekly_hours" class="form-label">Weekly Hours:</label>
+                    <input type="number" id="weekly_hours" name="weekly_hours" class="form-control" value="{{ allocation.weekly_hours }}" required>
+                </div>
+                <div class="mb-3">
+                    <label for="faculty_a" class="form-label">Division A Faculty:</label>
+                    <input type="text" id="faculty_a" name="faculty_a" class="form-control" value="{{ allocation.division_a }}">
+                </div>
+                <div class="mb-3">
+                    <label for="faculty_b" class="form-label">Division B Faculty:</label>
+                    <input type="text" id="faculty_b" name="faculty_b" class="form-control" value="{{ allocation.division_b }}">
+                </div>
+                <div class="mb-3">
+                    <label for="faculty_c" class="form-label">Division C Faculty:</label>
+                    <input type="text" id="faculty_c" name="faculty_c" class="form-control" value="{{ allocation.division_c }}">
+                </div>
+                <div class="mb-3">
+                    <label for="faculty_d" class="form-label">Division D Faculty:</label>
+                    <input type="text" id="faculty_d" name="faculty_d" class="form-control" value="{{ allocation.division_d }}">
+                </div>
+                <div class="mb-3">
+                    <label for="faculty_e" class="form-label">Division E Faculty:</label>
+                    <input type="text" id="faculty_e" name="faculty_e" class="form-control" value="{{ allocation.division_e }}">
+                </div>
+                <div class="d-flex justify-content-between">
+                    <button type="submit" class="btn" style="background-color: var(--primary-color); color: #fff;">Save Changes</button>
+                    <a href="{{ url_for('load_allocation') }}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

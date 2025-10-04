@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <ul class="nav nav-tabs mb-3" id="allocationTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="allocate-tab" data-bs-toggle="tab" data-bs-target="#allocate" type="button" role="tab" aria-controls="allocate" aria-selected="true" style="background-color: #a10000; color: #fff;">
+            <i class="fas fa-plus-circle me-1"></i>Allocate
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="view-tab" data-bs-toggle="tab" data-bs-target="#view" type="button" role="tab" aria-controls="view" aria-selected="false" style="background-color: #a10000; color: #fff;">
+            <i class="fas fa-eye me-1"></i>View Allocation
+        </button>
+    </li>
+</ul>
+        <div class="tab-content" id="allocationTabsContent">
+            <div class="tab-pane fade show active" id="allocate" role="tabpanel" aria-labelledby="allocate-tab">
+                <div class="card card-body">
+                    <h3 class="text-center mb-4">Allocate Faculty</h3>
+                    <form method="post" action="{{ url_for('allocate_load') }}">
+                        <div class="mb-3">
+                            <label for="year" class="form-label">Select Year:</label>
+                            <select class="form-select" id="year" name="year" required>
+                                <option value="">Select Year</option>
+                                <option value="FY">FY</option>
+                                <option value="SY">SY</option>
+                                <option value="TY">TY</option>
+                                <option value="BE">BE</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="semester" class="form-label">Select Semester:</label>
+                            <select class="form-select" id="semester" name="semester" required>
+                                <option value="">Select Semester</option>
+                                {% for sem in range(1,9) %}
+                                <option value="{{ sem }}">{{ sem }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div id="subject-container">
+                            <div class="subject-group">
+    <div class="mb-3">
+        <label for="course_category" class="form-label">Course Category:</label>
+        <input type="text" class="form-control" name="course_category[]" required>
+    </div>
+    <div class="mb-3">
+        <label for="subject" class="form-label">Subject:</label>
+        <input type="text" class="form-control" name="subject[]" required>
+    </div>
+    <div class="mb-3">
+        <label for="course_code" class="form-label">Course Code:</label>
+        <input type="text" class="form-control" name="course_code[]" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Elective:</label>
+        <select class="form-select" name="elective[]">
+            <option value="">None</option>
+            <option value="DLO">DLO</option>
+            <option value="ILO">ILO</option>
+            <option value="Open Elective">Open Elective</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Category:</label>
+        <select class="form-select" name="category[]" required>
+            <option value="Theory">Theory</option>
+            <option value="Lab">Lab</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Weekly Hours:</label>
+        <input type="number" class="form-control" name="weekly_hours[]" min="1" required>
+    </div>
+                                <div class="mb-3">
+                                    <label for="faculty_a" class="form-label">Division A Faculty:</label>
+                                    <input type="text" class="form-control" name="faculty_a[]">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="faculty_b" class="form-label">Division B Faculty:</label>
+                                    <input type="text" class="form-control" name="faculty_b[]">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="faculty_c" class="form-label">Division C Faculty:</label>
+                                    <input type="text" class="form-control" name="faculty_c[]">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="faculty_d" class="form-label">Division D Faculty:</label>
+                                    <input type="text" class="form-control" name="faculty_d[]">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="faculty_e" class="form-label">Division E Faculty:</label>
+                                    <input type="text" class="form-control" name="faculty_e[]">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button type="button" id="add-subject-btn" class="btn" style="background-color: #a10000; color: #fff;">Add Another Subject</button>
+                            <button type="submit" class="btn" style="background-color: #a10000; color: #fff;">Allocate Faculty</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="view" role="tabpanel" aria-labelledby="view-tab">
+                <div class="p-3 bg-white rounded shadow-sm">
+                    <!-- Year Filter -->
+                    <div class="mb-3">
+                        <label for="filter-year" class="form-label">Filter Year:</label>
+                        <select id="filter-year" class="form-select" style="max-width: 200px;">
+                            <option value="">All Years</option>
+                            <option value="FY">FY</option>
+                            <option value="SY">SY</option>
+                            <option value="TY">TY</option>
+                            <option value="BE">BE</option>
+                        </select>
+                    </div>
+                    <div class="table-responsive">
+<form method="get" action="{{ url_for('load_allocation') }}" class="mb-3">
+    <div class="row g-2 align-items-center">
+        <div class="col-auto">
+            <label for="filter_semester" class="form-label">Filter by Semester:</label>
+        </div>
+        <div class="col-auto">
+            <select class="form-select" id="filter_semester" name="semester" onchange="this.form.submit()">
+                <option value="">All Semesters</option>
+                {% for sem in range(1,9) %}
+                <option value="{{ sem }}" {% if request.args.get('semester', '') == sem|string %}selected{% endif %}>{{ sem }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+</form>
+
+<div class="mb-3">
+    <input type="text" id="search-input-alloc" class="form-control" placeholder="Search allocations...">
+</div>
+
+<table class="table table-bordered table-striped align-middle mb-0" style="min-width:1200px;">
+    <thead style="background-color: var(--primary-color); color: #fff;">
+        <tr>
+            <th>Serial No.</th>
+            <th>Semester</th>
+                                <th>Year</th>
+                                <th>Course Category</th>
+                                <th>Course Code</th>
+                                <th>Subject</th>
+                                <th>Category</th>
+                                  <th>Elective</th>
+                                  <th>Weekly Hours</th>
+                                <th>Division A</th>
+                                <th>Division B</th>
+                                <th>Division C</th>
+                                <th>Division D</th>
+                                <th>Division E</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+    {% for allocation in allocations %}
+    <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ allocation.semester }}</td>
+        <td>{{ allocation.year }}</td>
+        <td>{{ allocation.course_category }}</td>
+        <td>{{ allocation.course_code }}</td>
+        <td>{{ allocation.subject }}</td>
+        <td>{{ allocation.category }}</td>
+         <td>{{ allocation.elective or '' }}</td>
+         <td>{{ allocation.weekly_hours }}</td>
+        <td>{{ allocation.division_a }}</td>
+        <td>{{ allocation.division_b }}</td>
+        <td>{{ allocation.division_c }}</td>
+        <td>{{ allocation.division_d }}</td>
+        <td>{{ allocation.division_e }}</td>
+        <td>
+            <a href="{{ url_for('edit_allocation', allocation_id=allocation.id) }}" class="btn btn-sm btn-warning me-1">Edit</a>
+            <form method="post" action="{{ url_for('delete_allocation', allocation_id=allocation.id) }}" style="display:inline;">
+                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="12" class="text-center">No allocations found.</td>
+    </tr>
+    {% endfor %}
+</tbody>
+                    </table>
+                </div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    const container = document.getElementById('subject-container');
+    const addBtn = document.getElementById('add-subject-btn');
+    addBtn.addEventListener('click', () => {
+        const first = container.querySelector('.subject-group');
+        const clone = first.cloneNode(true);
+        clone.querySelectorAll('input, select').forEach(i=> i.value='');
+        container.appendChild(clone);
+    });
+});
+// Year-only filtering
+document.addEventListener('DOMContentLoaded', function(){
+    const yearFilter = document.getElementById('filter-year');
+    const rows = document.querySelectorAll('#view table tbody tr');
+    function applyFilter() {
+        const y = yearFilter.value;
+        rows.forEach(row => {
+            const yearCell = row.children[1].textContent.trim();
+            row.style.display = (!y || yearCell === y) ? '' : 'none';
+        });
+    }
+    yearFilter.addEventListener('change', applyFilter);
+    applyFilter();
+});
+// Search filtering for allocations
+document.getElementById('search-input-alloc').addEventListener('input', function(){
+    const filter = this.value.toLowerCase();
+    document.querySelectorAll('#view table tbody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(filter) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

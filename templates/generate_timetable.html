@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% import "timetable_macros.html" as macros %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4">Generate Timetable</h2>
+    <ul class="nav nav-tabs" id="timetableTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="student-tab" data-bs-toggle="tab" data-bs-target="#student" type="button" role="tab" aria-controls="student" aria-selected="true">Student Timetable</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="faculty-tab" data-bs-toggle="tab" data-bs-target="#faculty" type="button" role="tab" aria-controls="faculty" aria-selected="false">Faculty Timetable</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="room-tab" data-bs-toggle="tab" data-bs-target="#room" type="button" role="tab" aria-controls="room" aria-selected="false">Room Timetable</button>
+        </li>
+    </ul>
+    <div class="tab-content mt-3" id="timetableTabsContent">
+        <div class="tab-pane fade show active" id="student" role="tabpanel" aria-labelledby="student-tab">
+            {% if not timetable %}
+            <form method="post" action="{{ url_for('generate_timetable') }}">
+                <div class="mb-3">
+                    <label for="year" class="form-label">Select Year:</label>
+                    <select class="form-select" id="year" name="year" required>
+                        <option value="">Select Year</option>
+                        <option value="FY">FY</option>
+                        <option value="SY">SY</option>
+                        <option value="TY">TY</option>
+                        <option value="BE">BE</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="semester" class="form-label">Select Semester:</label>
+                    <select class="form-select" id="semester" name="semester" required>
+                        <option value="">Select Semester</option>
+                        {% for sem in range(1,9) %}
+                        <option value="{{ sem }}">{{ sem }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="college_time" class="form-label">College Timing (e.g. 09:00-17:00):</label>
+                    <input type="text" class="form-control" id="college_time" name="college_time" placeholder="HH:MM-HH:MM" required>
+                </div>
+                <div class="mb-3">
+                    <label for="break_time" class="form-label">Break Time (e.g. 11:00-11:15):</label>
+                    <input type="text" class="form-control" id="break_time" name="break_time" placeholder="HH:MM-HH:MM" required>
+                </div>
+                <div class="mb-3">
+                    <label for="lab_time1" class="form-label">Lab Allowed Time Range 1 (e.g. 10:00-13:00):</label>
+                    <input type="text" class="form-control" id="lab_time1" name="lab_time1" placeholder="HH:MM-HH:MM" required>
+                </div>
+                <div class="mb-3">
+                    <label for="lab_time2" class="form-label">Lab Allowed Time Range 2 (optional):</label>
+                    <input type="text" class="form-control" id="lab_time2" name="lab_time2" placeholder="HH:MM-HH:MM">
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="lab2_not_eligible" name="lab2_not_eligible">
+                    <label class="form-check-label" for="lab2_not_eligible">
+                        Not Eligible for Second Lab
+                    </label>
+                </div>
+
+                <!-- Special Sessions: Mini Project, DLO, ILO, Open Elective -->
+                <div class="mb-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="mini_project_check" onclick="toggleSpecial('mini_project')">
+                    <label class="form-check-label" for="mini_project_check">Mini Project Timing Slot</label>
+                  </div>
+                  <div id="mini_project_slots" style="display:none; margin-top:8px;">
+                    <input type="text" class="form-control mb-2" name="mini_project_slots[]" placeholder="HH:MM-HH:MM">
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="dlo_check" onclick="toggleSpecial('dlo')">
+                    <label class="form-check-label" for="dlo_check">DLO Timing Slot(s)</label>
+                  </div>
+                  <div id="dlo_slots" style="display:none; margin-top:8px;">
+                    <div class="input-group mb-2">
+                      <input type="text" class="form-control" name="dlo_slots[]" placeholder="HH:MM-HH:MM">
+                      <button type="button" class="btn btn-outline-primary" onclick="addSlot('dlo_slots','dlo_slots[]')">+</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="ilo_check" onclick="toggleSpecial('ilo')">
+                    <label class="form-check-label" for="ilo_check">ILO Timing Slot(s)</label>
+                  </div>
+                  <div id="ilo_slots" style="display:none; margin-top:8px;">
+                    <div class="input-group mb-2">
+                      <input type="text" class="form-control" name="ilo_slots[]" placeholder="HH:MM-HH:MM">
+                      <button type="button" class="btn btn-outline-primary" onclick="addSlot('ilo_slots','ilo_slots[]')">+</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="open_elective_check" onclick="toggleSpecial('open_elective')">
+                    <label class="form-check-label" for="open_elective_check">Open Elective Timing Slot(s)</label>
+                  </div>
+                  <div id="open_elective_slots" style="display:none; margin-top:8px;">
+                    <div class="input-group mb-2">
+                      <input type="text" class="form-control" name="open_elective_slots[]" placeholder="HH:MM-HH:MM">
+                      <button type="button" class="btn btn-outline-primary" onclick="addSlot('open_elective_slots','open_elective_slots[]')">+</button>
+                    </div>
+                  </div>
+                </div>
+                <!-- Floor selection for rooms -->
+                <div class="mb-3">
+                    <label class="form-label">Lecture Hall Floors to Use:</label><br>
+                    {% for i in range(1,7) %}
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="lec_floors" id="lec_floor{{ i }}" value="{{ i }}">
+                        <label class="form-check-label" for="lec_floor{{ i }}">{{ i }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Lab Floors to Use:</label><br>
+                    {% for i in range(1,7) %}
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="lab_floors" id="lab_floor{{ i }}" value="{{ i }}">
+                        <label class="form-check-label" for="lab_floor{{ i }}">{{ i }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button type="submit" class="btn btn-primary">Generate Timetable</button>
+            </form>
+            {% else %}
+            {% for div, table in timetable.items() %}
+                {% set subj_fac = {} %}
+                {% for t_idx in range(time_slots|length) %}
+                    {% for d_idx in range(days|length) %}
+                        {% set cell = table[t_idx][d_idx] %}
+                        {% if cell.subject and cell.subject != 'BR' %}
+                            {% set _ = subj_fac.update({cell.subject: cell.faculty}) %}
+                        {% endif %}
+                    {% endfor %}
+                {% endfor %}
+                {% set subjects = [] %}
+                {% for sub, fac in subj_fac.items() %}
+                    {% set _ = subjects.append({'short': sub, 'name': fac}) %}
+                {% endfor %}
+                {{ macros.student_table("Division " ~ div, table, days, time_slots, subjects=subjects, semester=semester, year=year) }}
+            {% endfor %}
+            {% endif %}
+        </div>
+        <div class="tab-pane fade" id="faculty" role="tabpanel" aria-labelledby="faculty-tab">
+            {% if timetable %}
+                {% set faculty_dict = {} %}
+                {% for div, table in timetable.items() %}
+                    {% for t_idx in range(time_slots|length) %}
+                        {% for d_idx in range(days|length) %}
+                            {% set cell = table[t_idx][d_idx] %}
+                            {% if cell.faculty %}
+                                {% set _ = faculty_dict.setdefault(cell.faculty, []) %}
+                                {% set _ = faculty_dict[cell.faculty].append({
+                                    'division': div,
+                                    'day': days[d_idx],
+                                    'slot': time_slots[t_idx],
+                                    'subject': cell.subject,
+                                    'room': cell.room,
+                                    'type': cell.type
+                                }) %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                {% endfor %}
+                {% for faculty, slots in faculty_dict.items() %}
+                    {{ macros.faculty_table(faculty, slots) }}
+                {% endfor %}
+            {% else %}
+                <p>Generate the student timetable first to view faculty-wise timetable.</p>
+            {% endif %}
+        </div>
+        <div class="tab-pane fade" id="room" role="tabpanel" aria-labelledby="room-tab">
+            {% if room_timetable %}
+                {% for room, table in room_timetable.items() %}
+                    {{ macros.room_table(room, table, days, time_slots) }}
+                {% endfor %}
+            {% else %}
+                <p>Generate the student timetable first to view room-wise timetable.</p>
+            {% endif %}
+        </div>
+    </div>
+    <style>
+        .nav-tabs .nav-link {
+            color: #a10000;
+            border: 1px solid #a10000;
+            background: #fff;
+        }
+        .nav-tabs .nav-link.active, .nav-tabs .nav-link:focus, .nav-tabs .nav-link:hover {
+            color: #fff !important;
+            background-color: #a10000 !important;
+            border-color: #a10000 #a10000 #fff;
+        }
+    </style>
+
+<script>
+function toggleSpecial(key) {
+  const check = document.getElementById(key + '_check');
+  const slotsDiv = document.getElementById(key + '_slots');
+  if (check.checked) {
+    slotsDiv.style.display = '';
+  } else {
+    slotsDiv.style.display = 'none';
+    // Remove all but one slot input
+    const groups = slotsDiv.querySelectorAll('.input-group');
+    for (let i = groups.length - 1; i > 0; i--) {
+      groups[i].remove();
+    }
+    // Clear the first input value
+    const firstInput = slotsDiv.querySelector('input');
+    if (firstInput) firstInput.value = '';
+  }
+}
+function addSlot(containerId, inputName) {
+  const container = document.getElementById(containerId);
+  const group = document.createElement('div');
+  group.className = 'input-group mb-2';
+  group.innerHTML = `<input type="text" class="form-control" name="${inputName}" placeholder="HH:MM-HH:MM"> <button type="button" class="btn btn-outline-danger" onclick="this.parentNode.remove()">-</button>`;
+  container.appendChild(group);
+}
+</script>
+{% endblock %}

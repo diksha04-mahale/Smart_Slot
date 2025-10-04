@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/timetable-thick-borders.css') }}">
+{% endblock %}
+{% import "timetable_macros.html" as macros %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4">View Timetable</h2>
+    {% if error_message %}
+        <div class="alert alert-warning">{{ error_message }}</div>
+    {% endif %}
+    <form method="get" action="{{ url_for('view_timetable') }}" class="mb-4">
+
+        <div class="row g-2 align-items-center mb-2">
+            <div class="col-auto">
+                <label for="year" class="form-label">Select Year:</label>
+            </div>
+            <div class="col-auto">
+                <select class="form-select" id="year" name="year" required>
+                    <option value="">Select Year</option>
+                    <option value="FY" {% if selected_year == 'FY' %}selected{% endif %}>FY</option>
+                    <option value="SY" {% if selected_year == 'SY' %}selected{% endif %}>SY</option>
+                    <option value="TY" {% if selected_year == 'TY' %}selected{% endif %}>TY</option>
+                    <option value="BE" {% if selected_year == 'BE' %}selected{% endif %}>BE</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <label for="semester" class="form-label">Select Semester:</label>
+            </div>
+            <div class="col-auto">
+                <select class="form-select" id="semester" name="semester">
+                    <option value="">Select Semester</option>
+                    {% for sem in range(1,9) %}
+                    <option value="{{ sem }}" {% if selected_semester == sem|string %}selected{% endif %}>{{ sem }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-auto">
+                <label for="division" class="form-label">Select Division:</label>
+            </div>
+            <div class="col-auto">
+                <select class="form-select" id="division" name="division">
+                    <option value="">Select Division</option>
+                    {% for div in ['A','B','C','D','E'] %}
+                    <option value="{{ div }}" {% if selected_division == div %}selected{% endif %}>{{ div }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">View</button>
+            </div>
+        </div>
+    </form>
+
+    <ul class="nav nav-tabs" id="viewTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="student-tab" data-bs-toggle="tab" data-bs-target="#student" type="button" role="tab" aria-controls="student" aria-selected="true">Student Timetable</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="faculty-tab" data-bs-toggle="tab" data-bs-target="#faculty" type="button" role="tab" aria-controls="faculty" aria-selected="false">Faculty Timetable</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="room-tab" data-bs-toggle="tab" data-bs-target="#room" type="button" role="tab" aria-controls="room" aria-selected="false">Room Timetable</button>
+        </li>
+    </ul>
+    <div class="tab-content mt-3" id="viewTabsContent">
+        <div class="tab-pane fade show active" id="student" role="tabpanel" aria-labelledby="student-tab">
+            {% if timetable and selected_division %}
+                <h4>Timetable for {{ selected_year }} - Division {{ selected_division }}</h4>
+                {% set subj_fac = {} %}
+{% for t_idx in range(time_slots|length) %}
+    {% for d_idx in range(days|length) %}
+        {% set cell = timetable[selected_division][t_idx][d_idx] %}
+        {% if cell.subject and cell.subject != 'BR' %}
+            {% set _ = subj_fac.update({cell.subject: cell.faculty}) %}
+        {% endif %}
+    {% endfor %}
+{% endfor %}
+{% set subjects = [] %}
+{% for sub, fac in subj_fac.items() %}
+    {% set _ = subjects.append({'short': sub, 'name': fac}) %}
+{% endfor %}
+{{ macros.student_table(selected_division ~ ' ' ~ selected_division, timetable[selected_division], days, time_slots, subjects=subjects, semester=selected_semester, year=selected_year) }}
+<button class="btn btn-primary" onclick="window.print()">Print Timetable</button>
+            {% endif %}
+        </div>
+        <div class="tab-pane fade" id="faculty" role="tabpanel" aria-labelledby="faculty-tab">
+            {% if timetable %}
+                <div class="mb-3">
+                    <input type="text" id="facultySearch" class="form-control" placeholder="Search Faculty Name...">
+                </div>
+                {% set faculty_dict = {} %}
+                {% for div, table in timetable.items() %}
+                    {% for t_idx in range(time_slots|length) %}
+                        {% for d_idx in range(days|length) %}
+                            {% set cell = table[t_idx][d_idx] %}
+                            {% if cell.faculty %}
+                                {% set _ = faculty_dict.setdefault(cell.faculty, []) %}
+                                {% set _ = faculty_dict[cell.faculty].append({
+                                    'division': div,
+                                    'day': days[d_idx],
+                                    'slot': time_slots[t_idx],
+                                    'subject': cell.subject,
+                                    'room': cell.room,
+                                    'type': cell.type
+                                }) %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                {% endfor %}
+                {% for faculty, slots in faculty_dict.items() %}
+    {{ macros.faculty_table(faculty, slots) }}
+{% endfor %}
+            {% else %}
+                <p>Generate the student timetable first to view faculty-wise timetable.</p>
+            {% endif %}
+        </div>
+        <div class="tab-pane fade" id="room" role="tabpanel" aria-labelledby="room-tab">
+            {% if timetable %}
+                <div class="mb-3">
+                    <input type="text" id="roomSearch" class="form-control" placeholder="Search Room Name...">
+                </div>
+                {% set room_dict = {} %}
+                {% for div, table in timetable.items() %}
+                    {% for t_idx in range(time_slots|length) %}
+                        {% for d_idx in range(days|length) %}
+                            {% set cell = table[t_idx][d_idx] %}
+                            {% if cell.room %}
+                                {% set _ = room_dict.setdefault(cell.room, []) %}
+                                {% set _ = room_dict[cell.room].append({
+                                    'division': div,
+                                    'day': days[d_idx],
+                                    'slot': time_slots[t_idx],
+                                    'subject': cell.subject,
+                                    'faculty': cell.faculty,
+                                    'type': cell.type
+                                }) %}
+                            {% endif %}
+                        {% endfor %}
+                    {% endfor %}
+                {% endfor %}
+                {% for room, slots in room_dict.items() %}
+                    {{ macros.room_table(room, slots) }}
+                    <button class="btn btn-primary" onclick="window.print()">Print Timetable</button>
+                {% endfor %}
+            {% else %}
+                <p>Generate the student timetable first to view room-wise timetable.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<style>
+    .nav-tabs .nav-link {
+        color: #fff;
+        background-color: #b30000;
+        border-color: #b30000 #b30000 #fff;
+        margin-right: 2px;
+    }
+    .nav-tabs .nav-link.active, .nav-tabs .nav-item.show .nav-link {
+        color: #fff;
+        background-color: #ff0000;
+        border-color: #ff0000 #ff0000 #fff;
+    }
+    .nav-tabs {
+        border-bottom: 2px solid #ff0000;
+    }
+</style>
+<script>
+// Faculty search
+const facultySearch = document.getElementById('facultySearch');
+if (facultySearch) {
+    facultySearch.addEventListener('input', function() {
+        const val = this.value.toLowerCase();
+        document.querySelectorAll('.faculty-block').forEach(block => {
+            block.style.display = block.dataset.faculty.includes(val) ? '' : 'none';
+        });
+    });
+}
+// Room search
+const roomSearch = document.getElementById('roomSearch');
+if (roomSearch) {
+    roomSearch.addEventListener('input', function() {
+        const val = this.value.toLowerCase();
+        document.querySelectorAll('.room-block').forEach(block => {
+            block.style.display = block.dataset.room.includes(val) ? '' : 'none';
+        });
+    });
+}
+</script>
+{% endblock %}

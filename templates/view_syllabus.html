@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="vh-100 d-flex flex-column p-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex gap-3">
+        <select id="yearFilter" class="form-select w-auto" onchange="applyFilters()">
+            <option value="">All Years</option>
+            <option value="FY" {% if selected_year == 'FY' %}selected{% endif %}>First Year</option>
+            <option value="SY" {% if selected_year == 'SY' %}selected{% endif %}>Second Year</option>
+            <option value="TY" {% if selected_year == 'TY' %}selected{% endif %}>Third Year</option>
+            <option value="BE" {% if selected_year == 'BE' %}selected{% endif %}>Fourth Year</option>
+        </select>
+
+        <select id="semesterFilter" class="form-select w-auto" onchange="applyFilters()">
+            <option value="">All Semesters</option>
+            <option value="Odd" {% if selected_semester == 'Odd' %}selected{% endif %}>Odd Semester</option>
+            <option value="Even" {% if selected_semester == 'Even' %}selected{% endif %}>Even Semester</option>
+        </select>
+        <select id="typeFilter" class="form-select w-auto" onchange="applyFilters()">
+            <option value="">All Types</option>
+            <option value="Theory" {% if selected_type == 'Theory' %}selected{% endif %}>Theory</option>
+            <option value="Lab" {% if selected_type == 'Lab' %}selected{% endif %}>Lab</option>
+        </select>
+        </div>
+        <a href="{{ url_for('add_syllabus') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Add Syllabus
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Course Code</th>
+                    <th>Year</th>
+                    <th>Semester</th>
+                    <th>Course Name</th>
+                    <th>Course Type</th>
+                    <th>File</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr>
+                    <td>{{ course.code }}</td>
+                    <td>{{ course.year }}</td>
+                    <td>{{ course.semester }}</td>
+                    <td>{{ course.name }}</td>
+                    <td>
+                        <span class="badge {% if course.course_type == 'Theory' %}bg-primary{% else %}bg-success{% endif %}">
+                            {{ course.course_type }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if course.syllabus_file %}
+                        <a href="{{ url_for('static', filename='uploads/syllabus/' + course.syllabus_file) }}" class="btn btn-sm btn-primary" target="_blank" rel="noopener noreferrer">
+                            <i class="fas fa-file-pdf me-1"></i>View PDF
+                        </a>
+                        {% else %}
+                        <span class="text-muted">No file</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="deleteCourse('{{ course.id }}')"><i class="fas fa-trash me-1"></i>Delete</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function applyFilters() {
+    const year = document.getElementById('yearFilter').value;
+    const semester = document.getElementById('semesterFilter').value;
+    const type = document.getElementById('typeFilter').value;
+    const params = new URLSearchParams();
+    
+    if (year) {
+        params.append('year', year);
+    }
+    if (semester) {
+        params.append('semester', semester);
+    }
+    if (type) {
+        params.append('course_type', type);
+    }
+    
+    const url = "{{ url_for('view_syllabus') }}?" + params.toString();
+    window.location.href = url;
+}
+
+function deleteCourse(id) {
+    if (!id || !confirm('Are you sure you want to delete this course?')) {
+        return;
+    }
+
+    var request = new XMLHttpRequest();
+    request.open('DELETE', '/delete_course/' + id, true);
+    request.setRequestHeader('Content-Type', 'application/json');
+
+    request.onreadystatechange = function() {
+        if (request.readyState !== 4) {
+            return;
+        }
+
+        if (request.status === 200) {
+            var response = JSON.parse(request.responseText || '{}');
+            if (response.success) {
+                alert('Course deleted successfully');
+                window.location.reload();
+            } else {
+                alert(response.error || 'Error deleting course');
+            }
+        } else {
+            alert('Error deleting course');
+        }
+    };
+
+    request.send();
+}
+
+// Initialize filters from URL params
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        const params = new URLSearchParams(window.location.search);
+        const year = params.get('year');
+        const semester = params.get('semester');
+        const type = params.get('course_type');
+        
+        if (year) {
+            document.getElementById('yearFilter').value = year;
+        }
+        if (semester) {
+            document.getElementById('semesterFilter').value = semester;
+        }
+        if (type) {
+            document.getElementById('typeFilter').value = type;
+        }
+    });
+} else {
+    const params = new URLSearchParams(window.location.search);
+    const year = params.get('year');
+    const semester = params.get('semester');
+    const type = params.get('course_type');
+    
+    if (year) {
+        document.getElementById('yearFilter').value = year;
+    }
+    if (semester) {
+        document.getElementById('semesterFilter').value = semester;
+    }
+    if (type) {
+        document.getElementById('typeFilter').value = type;
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8">
+        <div class="card card-body">
+            <h3 class="text-center mb-4">Add Syllabus Load</h3>
+            <form method="post" action="{{ url_for('add_syllabus_load') }}">
+                <div class="mb-3">
+                    <label for="year" class="form-label">Select Year:</label>
+                    <select class="form-select" id="year" name="year" required>
+                        <option value="">Select Year</option>
+                        <option value="First Year">First Year</option>
+                        <option value="Second Year">Second Year</option>
+                        <option value="Third Year">Third Year</option>
+                        <option value="Final Year">Final Year</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="subject_code" class="form-label">Subject Code:</label>
+                    <input type="text" class="form-control" id="subject_code" name="subject_code" required>
+                </div>
+                <div class="mb-3">
+                    <label for="subject_name" class="form-label">Subject Name:</label>
+                    <input type="text" class="form-control" id="subject_name" name="subject_name" required>
+                </div>
+                <div class="mb-3">
+                    <label for="th" class="form-label">Theory Hours (TH):</label>
+                    <input type="number" class="form-control" id="th" name="th" min="0" required>
+                </div>
+                <div class="mb-3">
+                    <label for="pr" class="form-label">Practical Hours (PR):</label>
+                    <input type="number" class="form-control" id="pr" name="pr" min="0" required>
+                </div>
+                <div class="mb-3">
+                    <label for="batches" class="form-label">Number of Batches:</label>
+                    <input type="number" class="form-control" id="batches" name="batches" min="0" required>
+                </div>
+                <div class="mb-3">
+                    <label for="divisions" class="form-label">Number of Divisions:</label>
+                    <input type="number" class="form-control" id="divisions" name="divisions" min="0" required>
+                </div>
+                <button type="submit" class="btn w-100" style="background-color: #a10000; color: #fff;">Add Syllabus</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

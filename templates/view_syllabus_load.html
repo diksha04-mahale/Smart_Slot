@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-10">
+        <div class="card card-body">
+            <h3 class="text-center mb-4">View Syllabus Load</h3>
+            <form method="get" action="{{ url_for('view_syllabus_load') }}" class="mb-3">
+                <div class="row g-2 align-items-center">
+                    <div class="col-auto">
+                        <label for="year" class="form-label">Select Year:</label>
+                    </div>
+                    <div class="col-auto">
+                        <select class="form-select" id="year" name="year" onchange="this.form.submit()">
+                            <option value="First Year" {% if selected_year == 'First Year' %}selected{% endif %}>First Year</option>
+                            <option value="Second Year" {% if selected_year == 'Second Year' %}selected{% endif %}>Second Year</option>
+                            <option value="Third Year" {% if selected_year == 'Third Year' %}selected{% endif %}>Third Year</option>
+                            <option value="Final Year" {% if selected_year == 'Final Year' %}selected{% endif %}>Final Year</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+            <table class="table table-bordered table-striped align-middle w-100">
+                <thead style="background-color: var(--primary-color); color: #fff;">
+                    <tr>
+                        <th>Serial No.</th>
+                        <th>Subject Code</th>
+                        <th>Subject Name</th>
+                        <th>TH</th>
+                        <th>PR</th>
+                        <th>Batches</th>
+                        <th>Divisions</th>
+                        <th>Total Theory</th>
+                        <th>Total Batches</th>
+                        <th>Total Load</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for subject in subjects %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ subject.subject_code }}</td>
+                        <td>{{ subject.subject_name }}</td>
+                        <td>{{ subject.th }}</td>
+                        <td>{{ subject.pr }}</td>
+                        <td>{{ subject.batches }}</td>
+                        <td>{{ subject.divisions }}</td>
+                        <td>{{ subject.total_theory }}</td>
+                        <td>{{ subject.total_batches }}</td>
+                        <td>{{ subject.total_load }}</td>
+                        <td>
+                            <form method="post" action="{{ url_for('delete_syllabus_load') }}" style="display:inline;">
+                                <input type="hidden" name="subject_id" value="{{ subject.id }}">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="11" class="text-center">No records found for this year.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

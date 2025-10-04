@@ -1,0 +1,13 @@
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: url('../images/RAIT.jpg') center center no-repeat;
+    background-size: cover;
+    opacity: 0.28;
+    z-index: -1; /* Always behind all content */
+    pointer-events: none;
+}
