@@ -1,7 +1,7 @@
 🕒 Smart Slot – Intelligent Time Slot Management System
 🌟 Project Description
 
-Smart Slot is an intelligent time slot management system designed to optimize scheduling and resource allocation. It automates the process of assigning time slots for various activities such as appointments, classes, lab sessions, or meetings, based on predefined rules, availability, and priorities.
+Smart Slot is an intelligent time slot management system designed to optimize scheduling and resource allocation. It automates the process of assigning time slots for various activities such as  classes, lab sessions based on predefined rules, availability, and priorities.
 
 This system reduces manual effort, prevents scheduling conflicts, and ensures efficient utilization of resources. It is particularly useful for educational institutions, offices, healthcare facilities, or any scenario where multiple users or resources need coordinated scheduling.
 
@@ -32,9 +32,3 @@ Algorithm: Load balancing and optimization for slot assignment
 📈 Use Cases
 
 Educational Institutions: Allocate lectures, labs, or practical sessions efficiently.
-
-Healthcare: Schedule patient appointments while optimizing doctor availability.
-
-Corporate: Manage meeting rooms, team schedules, or project time slots.
-
-Events Management: Organize events, workshops, or conferences without clashes.
